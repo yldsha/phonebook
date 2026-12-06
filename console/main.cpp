@@ -1,40 +1,103 @@
 #include <iostream>
+#include <string>
+
 #include "validator.h"
+#include "filestorage.h"
+#include "phonebook.h"
 
 void testPhone(std::string s) {
     bool ok = Validator::checkPhone(s);
-    std::cout << "телефон [" << s << "] -> " << (ok ? "OK" : "нет") << "\n";
+    std::cout << "телефон [" << s << "] -> " << (ok ? "OK" : "нет") << '\n';
 }
+
 void testName(std::string s) {
     bool ok = Validator::checkName(s);
-    std::cout << "имя     [" << s << "] -> " << (ok ? "OK" : "нет") << "\n";
+    std::cout << "имя     [" << s << "] -> " << (ok ? "OK" : "нет") << '\n';
 }
+
 void testEmail(std::string s) {
     bool ok = Validator::checkEmail(s);
-    std::cout << "email   [" << s << "] -> " << (ok ? "OK" : "нет") << "\n";
+    std::cout << "email   [" << s << "] -> " << (ok ? "OK" : "нет") << '\n';
 }
 
 int main() {
-    // все шесть должны быть OK
-    testPhone("+78121234567");   testPhone("88121234567");
-    testPhone("+7(812)1234567"); testPhone("8(812)1234567");
-    testPhone("+7(812)123-45-67"); testPhone("8(812)123-45-67");
-    // все должны быть "нет"
-    testPhone("+7 812 1234567"); testPhone("7812123456"); testPhone("+7(812)123-4567");
+    // Допустимые форматы телефонов
+    testPhone("+78121234567");
+    testPhone("88121234567");
+    testPhone("+7(812)1234567");
+    testPhone("8(812)1234567");
+    testPhone("+7(812)123-45-67");
+    testPhone("8(812)123-45-67");
 
-    std::cout << "\n";
-    testName("  Иван  ");        // OK, внутри скобок останется Иван
-    testName("Анна-Мария");      // OK
-    testName("Иван2");           // OK
-    testName("-Иван");           // нет
-    testName("Иван-");           // нет
-    testName("2Иван");           // нет
-    testName("Иван_");           // нет
+    // Ошибочные номера
+    testPhone("+7 812 1234567");
+    testPhone("7812123456");
+    testPhone("+7(812)123-4567");
 
-    std::cout << "\n";
-    testEmail(" ivan @ mail.ru ");   // OK, станет ivan@mail.ru
-    testEmail("ivan@");              // нет
-    testEmail("@mail.ru");           // нет
-    testEmail("иван@mail.ru");       // нет
+    std::cout << '\n';
+    testName("  Иван  ");
+    testName("Анна-Мария");
+    testName("Иван2");
+    testName("-Иван");
+    testName("Иван-");
+    testName("2Иван");
+    testName("Иван_");
+
+    std::cout << '\n';
+    testEmail(" ivan @ mail.ru ");
+    testEmail("ivan@");
+    testEmail("@mail.ru");
+    testEmail("иван@mail.ru");
+
+    FileStorage storage("test_contacts.txt");
+    if (!storage.open()) {
+        std::cout << "Не удалось открыть файл\n";
+        return 1;
+    }
+
+    Contact contact;
+    contact.firstName = "Анна";
+    contact.lastName = "Петрова";
+    contact.address = "улица Мира, 5";
+    contact.email = "anna@mail";
+    contact.phones = {
+        {"+78121234567", PhoneType::Work},
+        {"88121234567", PhoneType::Home}
+    };
+
+    if (!storage.add(contact)) {
+        std::cout << "Не удалось сохранить контакт\n";
+        return 1;
+    }
+
+    contact.address = "улица Ленина, 10";
+    if (!storage.update(contact)) {
+        std::cout << "Не удалось изменить контакт\n";
+        return 1;
+    }
+
+    std::cout << "Удаляем запись с id " << contact.id << '\n';
+    if (!storage.remove(contact.id)) {
+        std::cout << "Не удалось удалить контакт\n";
+        return 1;
+    }
+
+    // Загружаем с диска контакты, оставшиеся после удаления.
+    FileStorage reader("test_contacts.txt");
+    PhoneBook book(&reader);
+
+    if (!book.load()) {
+        std::cout << "Не удалось загрузить справочник\n";
+        return 1;
+    }
+
+    for (const Contact &saved : book.contacts()) {
+        std::cout << saved.fullName() << " | " << saved.address << '\n';
+
+        for (const PhoneNumber &phone : saved.phones) {
+            std::cout << phone.number << '\n';
+        }
+    }
+
     return 0;
 }

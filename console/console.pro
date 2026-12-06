@@ -9,7 +9,8 @@ SOURCES += \
     main.cpp \
     ../core/date.cpp \
     ../core/contact.cpp \
-    ../core/validator.cpp
+    ../core/validator.cpp \
+    ../core/filestorage.cpp
 
 HEADERS += \
     ../core/date.h \
