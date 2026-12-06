@@ -8,7 +8,8 @@ INCLUDEPATH += ../core
 SOURCES += \
     main.cpp \
     ../core/date.cpp \
-    ../core/contact.cpp
+    ../core/contact.cpp \
+    ../core/validator.cpp
 
 HEADERS += \
     ../core/date.h \
