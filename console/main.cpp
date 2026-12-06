@@ -76,18 +76,18 @@ int main() {
         return 1;
     }
 
-    std::cout << "Удаляем запись с id " << contact.id << '\n';
-    if (!storage.remove(contact.id)) {
-        std::cout << "Не удалось удалить контакт\n";
-        return 1;
-    }
-
-    // Загружаем с диска контакты, оставшиеся после удаления.
     FileStorage reader("test_contacts.txt");
     PhoneBook book(&reader);
 
     if (!book.load()) {
         std::cout << "Не удалось загрузить справочник\n";
+        return 1;
+    }
+
+    std::cout << "Удаляем запись с id " << contact.id << '\n';
+
+    if (!book.removeContact(contact.id)) {
+        std::cout << "Не удалось удалить контакт\n";
         return 1;
     }
 
