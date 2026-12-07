@@ -99,5 +99,14 @@ int main() {
         }
     }
 
+    SearchQuery query;
+    query.firstName = "АННА";
+    query.phone = "812";
+
+    std::cout << "АННА и 812: " << book.search(query).size() << '\n';
+
+    query.phone = "999";
+    std::cout << "АННА и 999: " << book.search(query).size() << '\n';
+
     return 0;
 }

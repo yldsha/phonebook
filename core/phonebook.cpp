@@ -1,5 +1,7 @@
 #include "phonebook.h"
 #include "validator.h"
+#include <codecvt>
+#include <locale>
 
 PhoneBook::PhoneBook(ContactStorage *storage)
     : m_storage(storage) {
@@ -87,4 +89,54 @@ bool PhoneBook::removeContact(int id) {
     }
 
     return false;
+}
+
+static std::wstring toLower(const std::string &text) {
+    std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
+    std::wstring letters = converter.from_bytes(text);
+    const std::wstring upper = L"ABCDEFGHIJKLMNOPQRSTUVWXYZАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
+    const std::wstring lower = L"abcdefghijklmnopqrstuvwxyzабвгдеёжзийклмнопрстуфхцчшщъыьэюя";
+    for (wchar_t &letter : letters) {
+        auto pos = upper.find(letter);
+        if (pos != std::wstring::npos) {
+            letter = lower[pos];
+        }
+    }
+    return letters;
+}
+
+static bool matchesText(const std::string &text, const std::string &query) {
+    if (query.empty()) {
+        return true;
+    }
+    std::wstring field = toLower(text);
+    std::wstring part = toLower(query);
+    return field.find(part) != std::wstring::npos;
+}
+
+static bool matchesPhone(const Contact &contact, const std::string &query) {
+    if (query.empty()) {
+        return true;
+    }
+
+    for (const PhoneNumber &phone : contact.phones) {
+        if (phone.number.find(query) != std::string::npos) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+std::vector<Contact> PhoneBook::search(const SearchQuery &query) const {
+    std::vector<Contact> result;
+    for (const Contact &contact : m_contacts) {
+        if (matchesText(contact.lastName, query.lastName) &&
+            matchesText(contact.firstName, query.firstName) &&
+            matchesText(contact.email, query.email) &&
+            matchesPhone(contact, query.phone)) {
+            result.push_back(contact);
+        }
+    }
+    return result;
 }
