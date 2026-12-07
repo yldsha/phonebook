@@ -12,6 +12,7 @@ void ConsoleUI::showMenu() const {
               << "1. Показать контакты\n"
               << "2. Добавить контакт\n"
               << "3. Редактировать контакт\n"
+              << "4. Удалить контакт\n"
               << "0. Выйти\n";
 }
 
@@ -213,6 +214,34 @@ void ConsoleUI::editContact() {
     std::cout << "Изменения сохранены.\n";
 }
 
+void ConsoleUI::removeContact() {
+    std::istringstream input(ask("ID контакта: "));
+    int id;
+    char extra;
+    if (!(input >> id) || id <= 0 || (input >> extra)) {
+        std::cout << "Введи целый положительный ID.\n";
+        return;
+    }
+
+    const Contact *found = m_book.findById(id);
+    if (found == nullptr) {
+        std::cout << "Контакт не найден.\n";
+        return;
+    }
+
+    printContact(*found);
+    if (ask("Удалить этот контакт? (да/нет): ") != "да") {
+        std::cout << "Удаление отменено.\n";
+        return;
+    }
+
+    if (m_book.removeContact(id)) {
+        std::cout << "Контакт удалён.\n";
+    } else {
+        std::cout << "Не удалось удалить контакт.\n";
+    }
+}
+
 void ConsoleUI::run() {
     while (true) {
         showMenu();
@@ -228,8 +257,10 @@ void ConsoleUI::run() {
             addContact();
         } else if (choice == "3") {
             editContact();
+        } else if (choice == "4") {
+            removeContact();
         } else {
-            std::cout << "Введи 0, 1, 2 или 3.\n";
+            std::cout << "Введи 0, 1, 2, 3 или 4.\n";
         }
     }
 }
