@@ -2,6 +2,7 @@
 #include "validator.h"
 #include <codecvt>
 #include <locale>
+#include <algorithm>
 
 PhoneBook::PhoneBook(ContactStorage *storage)
     : m_storage(storage) {
@@ -139,4 +140,65 @@ std::vector<Contact> PhoneBook::search(const SearchQuery &query) const {
         }
     }
     return result;
+}
+
+void PhoneBook::sortBy(ContactField field, bool ascending) {
+    std::stable_sort(m_contacts.begin(), m_contacts.end(),
+        [field, ascending](const Contact &left, const Contact &right) {
+            if (field == ContactField::BirthDate) {
+                if (left.birthDate.isEmpty()) {
+                    return false;
+                }
+                if (right.birthDate.isEmpty()) {
+                    return true;
+                }
+
+                if (ascending) {
+                    return left.birthDate.isBefore(right.birthDate);
+                }
+                return right.birthDate.isBefore(left.birthDate);
+            }
+
+            if (field == ContactField::Phone) {
+                if (left.phones.empty()) {
+                    return false;
+                }
+                if (right.phones.empty()) {
+                    return true;
+                }
+
+                const std::string &a = left.phones.front().number;
+                const std::string &b = right.phones.front().number;
+
+                if (ascending) {
+                    return a < b;
+                }
+                return a > b;
+            }
+
+            std::wstring a;
+            std::wstring b;
+
+            if (field == ContactField::FirstName) {
+                a = toLower(left.firstName);
+                b = toLower(right.firstName);
+            } else if (field == ContactField::MiddleName) {
+                a = toLower(left.middleName);
+                b = toLower(right.middleName);
+            } else if (field == ContactField::Address) {
+                a = toLower(left.address);
+                b = toLower(right.address);
+            } else if (field == ContactField::Email) {
+                a = toLower(left.email);
+                b = toLower(right.email);
+            } else {
+                a = toLower(left.lastName);
+                b = toLower(right.lastName);
+            }
+
+            if (ascending) {
+                return a < b;
+            }
+            return a > b;
+        });
 }
