@@ -7,10 +7,12 @@ INCLUDEPATH += ../core
 
 SOURCES += \
     main.cpp \
+    consoleui.cpp \
     ../core/date.cpp \
     ../core/contact.cpp \
     ../core/validator.cpp \
-    ../core/filestorage.cpp
+    ../core/filestorage.cpp \
+    ../core/phonebook.cpp
 
 HEADERS += \
     ../core/date.h \
