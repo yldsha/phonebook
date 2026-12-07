@@ -13,6 +13,8 @@ void ConsoleUI::showMenu() const {
               << "2. Добавить контакт\n"
               << "3. Редактировать контакт\n"
               << "4. Удалить контакт\n"
+              << "5. Найти контакты\n"
+              << "6. Отсортировать контакты\n"
               << "0. Выйти\n";
 }
 
@@ -242,6 +244,63 @@ void ConsoleUI::removeContact() {
     }
 }
 
+void ConsoleUI::searchContacts() const {
+    SearchQuery query;
+    std::cout << "Введи часть значения. Enter пропускает поле.\n";
+    std::cout << "Фамилия: ";
+    std::getline(std::cin, query.lastName);
+    std::cout << "Имя: ";
+    std::getline(std::cin, query.firstName);
+    std::cout << "Email: ";
+    std::getline(std::cin, query.email);
+    std::cout << "Телефон: ";
+    if (!std::getline(std::cin, query.phone)) {
+        return;
+    }
+
+    std::vector<Contact> found = m_book.search(query);
+    if (found.empty()) {
+        std::cout << "Совпадений нет.\n";
+        return;
+    }
+    for (const Contact &contact : found) {
+        printContact(contact);
+    }
+}
+
+void ConsoleUI::sortContacts() {
+    std::cout << "1. Фамилия\n2. Имя\n3. Отчество\n4. Адрес\n"
+              << "5. Дата рождения\n6. Email\n7. Телефон\n";
+    std::string choice = ask("По какому полю сортировать? ");
+    ContactField field;
+    if (choice == "1") {
+        field = ContactField::LastName;
+    } else if (choice == "2") {
+        field = ContactField::FirstName;
+    } else if (choice == "3") {
+        field = ContactField::MiddleName;
+    } else if (choice == "4") {
+        field = ContactField::Address;
+    } else if (choice == "5") {
+        field = ContactField::BirthDate;
+    } else if (choice == "6") {
+        field = ContactField::Email;
+    } else if (choice == "7") {
+        field = ContactField::Phone;
+    } else {
+        std::cout << "Введи номер поля от 1 до 7.\n";
+        return;
+    }
+
+    std::string order = ask("1 — по возрастанию, 2 — по убыванию: ");
+    if (order != "1" && order != "2") {
+        std::cout << "Введи 1 или 2.\n";
+        return;
+    }
+    m_book.sortBy(field, order == "1");
+    listContacts();
+}
+
 void ConsoleUI::run() {
     while (true) {
         showMenu();
@@ -259,8 +318,12 @@ void ConsoleUI::run() {
             editContact();
         } else if (choice == "4") {
             removeContact();
+        } else if (choice == "5") {
+            searchContacts();
+        } else if (choice == "6") {
+            sortContacts();
         } else {
-            std::cout << "Введи 0, 1, 2, 3 или 4.\n";
+            std::cout << "Введи номер пункта от 0 до 6.\n";
         }
     }
 }
