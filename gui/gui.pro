@@ -10,6 +10,7 @@ SOURCES += \
     main.cpp \
     mainwindow.cpp \
     contactdialog.cpp \
+    postgresstorage.cpp \
     ../core/contact.cpp \
     ../core/date.cpp \
     ../core/validator.cpp \
@@ -18,7 +19,8 @@ SOURCES += \
 
 HEADERS += \
     mainwindow.h \
-    contactdialog.h
+    contactdialog.h \
+    postgresstorage.h
 
 macx {
     QMAKE_LIBS_OPENGL = -framework OpenGL

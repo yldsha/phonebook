@@ -144,7 +144,7 @@ MainWindow::MainWindow(PhoneBook &book, const QString &path)
         refresh();
     });
 
-    statusBar()->showMessage("Файл: " + path);
+    statusBar()->showMessage("Хранилище: " + path);
     refresh();
 }
 
