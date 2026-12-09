@@ -1,7 +1,9 @@
+#include "mainwindow.h"
+#include "filestorage.h"
+
 #include <QApplication>
-#include <QHeaderView>
-#include <QMainWindow>
-#include <QTableWidget>
+#include <QFileInfo>
+#include <QMessageBox>
 
 int main(int argc, char *argv[]) {
 #ifdef Q_OS_MAC
@@ -10,18 +12,21 @@ int main(int argc, char *argv[]) {
 
     QApplication app(argc, argv);
 
-    QMainWindow window;
-    window.setWindowTitle("Телефонный справочник");
-    window.resize(900, 450);
+    QString path = QFileInfo(app.arguments().value(1, "contacts.txt")).absoluteFilePath();
 
-    QTableWidget *table = new QTableWidget(0, 7, &window);
-    table->setHorizontalHeaderLabels({
-        "Фамилия", "Имя", "Отчество", "Адрес",
-        "Дата рождения", "Email", "Телефоны"
-    });
-    table->horizontalHeader()->setStretchLastSection(true);
+    FileStorage storage(path.toStdString());
+    PhoneBook book(&storage);
 
-    window.setCentralWidget(table);
+    if (!book.load()) {
+        QMessageBox::critical(
+            nullptr,
+            "Ошибка чтения",
+            "Не удалось открыть файл:\n" + path
+        );
+        return 1;
+    }
+
+    MainWindow window(book, path);
     window.show();
 
     return app.exec();
