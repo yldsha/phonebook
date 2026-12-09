@@ -1,7 +1,7 @@
 TEMPLATE = app
 TARGET = phonebook_gui
 
-QT += widgets
+QT += widgets sql
 CONFIG += c++17
 
 INCLUDEPATH += ../core
