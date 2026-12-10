@@ -1,0 +1,102 @@
+QMainWindow, QDialog {
+    background-color: #f3f6f4;
+}
+
+QWidget {
+    font-family: "Arial";
+    font-size: 14px;
+    color: #263c32;
+}
+
+QLineEdit, QDateEdit, QComboBox {
+    background-color: white;
+    border: 1px solid #cbd7d0;
+    border-radius: 6px;
+    padding: 7px;
+    min-height: 20px;
+    selection-background-color: #35775b;
+    selection-color: white;
+}
+
+QLineEdit:focus, QDateEdit:focus, QComboBox:focus {
+    border: 1px solid #35775b;
+}
+
+QLineEdit:disabled, QDateEdit:disabled {
+    background-color: #e9eeeb;
+    color: #7b8881;
+}
+
+QTableWidget {
+    background-color: white;
+    alternate-background-color: #f5f8f6;
+    border: 1px solid #d5dfd9;
+    border-radius: 6px;
+    gridline-color: #e5ece7;
+    selection-background-color: #d7eadf;
+    selection-color: #193e2c;
+}
+
+QTableWidget::item {
+    padding: 6px;
+}
+
+QHeaderView::section {
+    background-color: #e6eee9;
+    color: #304c3c;
+    padding: 9px;
+    border: none;
+    border-right: 1px solid #d5dfd9;
+    border-bottom: 1px solid #cbd7d0;
+    font-weight: bold;
+}
+
+QPushButton {
+    background-color: white;
+    border: 1px solid #b9ccc0;
+    border-radius: 6px;
+    padding: 8px 16px;
+    min-height: 20px;
+}
+
+QPushButton:hover {
+    background-color: #e4efe8;
+    border-color: #35775b;
+}
+
+QPushButton:pressed {
+    background-color: #cfe2d7;
+}
+
+QPushButton:default {
+    background-color: #35775b;
+    color: white;
+    border-color: #35775b;
+}
+
+QPushButton:default:hover {
+    background-color: #286047;
+}
+
+QPushButton:disabled {
+    background-color: #edf1ee;
+    color: #8a968e;
+    border-color: #d9e1dc;
+}
+
+QCheckBox {
+    spacing: 8px;
+}
+
+QStatusBar {
+    background-color: #e6eee9;
+    color: #53695c;
+    padding: 4px;
+}
+
+QToolTip {
+    background-color: #263c32;
+    color: white;
+    border: none;
+    padding: 6px;
+}

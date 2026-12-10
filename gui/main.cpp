@@ -9,6 +9,7 @@
 #include <QSettings>
 #include <QSqlDatabase>
 #include <QSqlError>
+#include <QFile>
 
 #include <exception>
 #include <memory>
@@ -22,6 +23,11 @@ int main(int argc, char *argv[]) {
 
     QString configPath = app.arguments().value(1, "config.ini");
     QFileInfo configFile(configPath);
+    QFile styleFile(configFile.absoluteDir().filePath("style.qss"));
+
+    if (styleFile.open(QIODevice::ReadOnly)) {
+        app.setStyleSheet(QString::fromUtf8(styleFile.readAll()));
+    }
 
     if (!configFile.isFile()) {
         QMessageBox::critical(
