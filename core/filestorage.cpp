@@ -5,6 +5,14 @@
 #include <iomanip>
 #include <limits>
 
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <filesystem>
+#endif
+
 FileStorage::FileStorage(const std::string &fileName)
     : m_fileName(fileName) {
 }
@@ -102,9 +110,11 @@ std::vector<Contact> FileStorage::loadAll() {
     return m_contacts;
 }
 
+
 bool FileStorage::saveAll() {
     const std::string tempName = m_fileName + ".tmp";
     std::ofstream file(tempName);
+
     if (!file) {
         return false;
     }
@@ -126,6 +136,7 @@ bool FileStorage::saveAll() {
 
         for (const PhoneNumber &phone : contact.phones) {
             std::string typeText;
+
             switch (phone.type) {
             case PhoneType::Work:
                 typeText = "work";
@@ -138,20 +149,37 @@ bool FileStorage::saveAll() {
                 break;
             }
 
-            file << ' ' << typeText << ' ' << std::quoted(phone.number);
+            file << ' ' << typeText << ' '
+                 << std::quoted(phone.number);
         }
 
         file << '\n';
     }
 
     file.close();
+
     if (!file) {
         std::remove(tempName.c_str());
         return false;
     }
 
+#ifdef _WIN32
+    std::filesystem::path temporary =
+        std::filesystem::u8path(tempName);
+    std::filesystem::path destination =
+        std::filesystem::u8path(m_fileName);
 
-    if (std::rename(tempName.c_str(), m_fileName.c_str()) != 0) {
+    bool replaced = MoveFileExW(
+        temporary.c_str(),
+        destination.c_str(),
+        MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH
+    ) != 0;
+#else
+    bool replaced =
+        std::rename(tempName.c_str(), m_fileName.c_str()) == 0;
+#endif
+
+    if (!replaced) {
         std::remove(tempName.c_str());
         return false;
     }
